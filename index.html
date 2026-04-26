@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<style>
+
+body{
+margin:0;
+background:url("https://i.pinimg.com/1200x/fc/6d/ff/fc6dffe36266ed526d5dd2c292645316.jpg") center/cover no-repeat;
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+font-family:-apple-system;
+}
+
+.phone{
+width:360px;
+height:700px;
+border-radius:40px;
+overflow:hidden;
+background:white;
+box-shadow:0 20px 60px rgba(0,0,0,0.4);
+}
+
+.screen{display:none;height:100%;}
+.active{display:flex;}
+
+.panel{
+margin:20px;
+padding:15px;
+border-radius:25px;
+border:2px solid #ddd;
+flex:1;
+display:flex;
+flex-direction:column;
+}
+
+/* SCREEN 1 */
+
+.grid{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:18px;
+margin:auto;
+}
+
+.cell{
+border:2px solid #ddd;
+border-radius:20px;
+padding:15px;
+display:flex;
+justify-content:center;
+align-items:center;
+cursor:pointer;
+}
+
+.cell img{
+width:95px;
+}
+
+.selected{
+border:2px solid black;
+}
+
+/* SCREEN 2 */
+
+.header{
+display:flex;
+align-items:center;
+gap:10px;
+margin-bottom:10px;
+}
+
+.header img{
+width:90px;
+}
+
+.model{
+display:flex;
+align-items:center;
+gap:20px;
+margin:18px 0;
+opacity:0;
+transform:translateX(-30px);
+transition:0.4s;
+cursor:pointer;
+}
+
+.model img{
+width:110px;
+}
+
+.show{
+opacity:1;
+transform:translateX(0);
+}
+
+/* SCREEN 3 */
+
+.carWrap{
+position:relative;
+}
+
+.car{
+width:260px;
+display:block;
+margin:auto;
+}
+
+.checkOnCar{
+position:absolute;
+top:40%;
+left:50%;
+transform:translate(-50%,-50%);
+font-size:80px;
+color:red; /* 🔥 красная */
+opacity:0;
+}
+
+.shakeAll{
+animation:shakeAll 0.3s infinite;
+}
+
+@keyframes shakeAll{
+0%{transform:translateX(0)}
+50%{transform:translateX(8px)}
+100%{transform:translateX(-8px)}
+}
+
+.title{
+text-align:center;
+margin:10px 0;
+}
+
+.colors{
+display:flex;
+justify-content:center;
+gap:12px;
+}
+
+.color{
+width:28px;
+height:28px;
+border-radius:50%;
+cursor:pointer;
+border:2px solid #ccc;
+}
+
+/* RANGE */
+
+.rangeBox{
+text-align:center;
+margin-top:10px;
+}
+
+input[type=range]{
+width:90%;
+}
+
+.months{
+display:flex;
+justify-content:space-between;
+font-size:12px;
+padding:0 15px;
+}
+
+/* BUTTON */
+
+.btn{
+margin-top:auto;
+background:black;
+color:white;
+padding:15px;
+border-radius:30px;
+text-align:center;
+cursor:pointer;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="phone">
+
+<!-- SCREEN 1 -->
+
+<div class="screen active" id="s1">
+<div class="panel">
+<div class="grid" id="brandGrid"></div>
+<div class="btn" onclick="goModels()">✔</div>
+</div>
+</div>
+
+<!-- SCREEN 2 -->
+
+<div class="screen" id="s2">
+<div class="panel">
+
+<div class="header">
+<h3>PORSCHE</h3>
+<img src="https://i.pinimg.com/1200x/c0/ef/1a/c0ef1a2040871e6babc179bad9042138.jpg">
+</div>
+
+<div id="models"></div>
+
+</div>
+</div>
+
+<!-- SCREEN 3 -->
+
+<div class="screen" id="s3">
+<div class="panel">
+
+<div class="carWrap" id="carWrap">
+<img id="car" class="car" src="https://i.pinimg.com/1200x/41/e4/be/41e4be1832b9bb5825c193cbdd5f90e3.jpg">
+<div id="checkCar" class="checkOnCar">✔</div>
+</div>
+
+<div class="title">Model Panamera</div>
+
+<div class="colors">
+<div class="color" style="background:green" onclick="setCar(0)"></div>
+<div class="color" style="background:gold" onclick="setCar(1)"></div>
+<div class="color" style="background:skyblue" onclick="setCar(2)"></div>
+</div>
+
+<div class="rangeBox">
+<div>Select Loan Duration (Months)</div>
+<div id="val">36 m</div>
+
+<input type="range" min="5" max="50" value="36" oninput="updateVal(this.value)">
+
+<div class="months">
+<span>4</span><span>12</span><span>24</span><span>36</span><span>48</span>
+</div>
+</div>
+
+<div class="btn" onclick="finish()">✔</div>
+
+</div>
+</div>
+
+</div>
+
+<script>
+
+/* BRAND */
+
+const brands=[
+"https://i.pinimg.com/1200x/2e/7f/00/2e7f0006c9e0138ca020c8d895c0c620.jpg",
+"https://i.pinimg.com/1200x/e2/52/d9/e252d92fc6be3407aec4434a4fb2a178.jpg",
+"https://i.pinimg.com/1200x/c0/ef/1a/c0ef1a2040871e6babc179bad9042138.jpg",
+"https://i.pinimg.com/736x/b5/b4/8d/b5b48dd80200fff3887865c1fc3c55f4.jpg",
+"https://i.pinimg.com/736x/95/d4/40/95d4408a6671fb9c0d0ceaf0fdab5d2f.jpg",
+"https://i.pinimg.com/736x/ba/37/c1/ba37c1a5558ca5ba2c8c7f6551b16025.jpg"
+]
+
+brands.forEach(src=>{
+let div=document.createElement("div")
+div.className="cell"
+div.innerHTML=`<img src="${src}">`
+div.onclick=()=>div.classList.toggle("selected")
+brandGrid.appendChild(div)
+})
+
+/* MODELS */
+
+const modelData=[
+"https://i.pinimg.com/736x/b6/43/a5/b643a597c4fe425f0675ca9af1d94f0d.jpg",
+"https://i.pinimg.com/736x/6a/cf/0a/6acf0a68b93fa8986ad5b1171a6a9f25.jpg",
+"https://i.pinimg.com/1200x/16/0f/81/160f81b25be36781d3c02396c263fe95.jpg",
+"https://i.pinimg.com/1200x/c1/1d/d6/c11dd6da5fd4edaca2ca476d1ae94e37.jpg"
+]
+
+function goModels(){
+switchScreen("s2")
+models.innerHTML=""
+
+modelData.forEach((img,i)=>{
+let div=document.createElement("div")
+div.className="model"
+div.innerHTML=`<img src="${img}"> Model`
+models.appendChild(div)
+
+setTimeout(()=>div.classList.add("show"),i*300)
+
+if(i===modelData.length-1){
+div.onclick=()=>switchScreen("s3")
+}
+})
+}
+
+/* NAV */
+
+function switchScreen(id){
+document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"))
+document.getElementById(id).classList.add("active")
+}
+
+/* COLORS */
+
+const cars=[
+"https://i.pinimg.com/1200x/94/98/0d/94980dcc19563d7583bae38dd39ed273.jpg",
+"https://i.pinimg.com/1200x/64/65/18/646518739a46e0784904e12571e4fc51.jpg",
+"https://i.pinimg.com/1200x/41/e4/be/41e4be1832b9bb5825c193cbdd5f90e3.jpg"
+]
+
+function setCar(i){
+document.getElementById("car").src=cars[i]
+}
+
+function updateVal(v){
+val.innerText=v+" m"
+}
+
+/* FINAL */
+
+function finish(){
+
+let check=document.getElementById("checkCar")
+let wrap=document.getElementById("carWrap")
+
+check.style.opacity="1"
+
+/* 🔥 трясём всё */
+wrap.classList.add("shakeAll")
+
+/* 🔥 много конфетти */
+confetti({particleCount:300,spread:160})
+confetti({particleCount:200,spread:100,origin:{y:0.3}})
+
+}
+
+</script>
+
+</body>
+</html>
